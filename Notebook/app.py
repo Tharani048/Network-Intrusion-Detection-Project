@@ -28,6 +28,28 @@ st.set_page_config(
     layout="wide"
 )
 
+# Light theme styling
+st.markdown("""
+<style>
+.stApp {
+    background-color: #FAFBFD;
+    color: #202938;
+}
+[data-testid="stSidebar"] {
+    background-color: #F0F3F8;
+}
+[data-testid="stMetric"] {
+    background-color: white;
+    border: 1px solid #E2E8F0;
+    padding: 15px;
+    border-radius: 10px;
+}
+h1, h2, h3, h4, p, label {
+    color: #202938;
+}
+</style>
+""", unsafe_allow_html=True)
+
 st.title("🛡️ Network Intrusion Detection System")
 
 st.subheader(
@@ -59,7 +81,7 @@ FEATURES_PATH = os.path.join(
 )
 
 # ============================================================
-# 3. LOAD LEAKAGE-SAFE MODEL
+# 3. LOAD MODEL FILES
 # ============================================================
 
 @st.cache_resource
@@ -82,7 +104,10 @@ try:
 
 except Exception as e:
 
-    st.error("Model loading failed. Please check the models folder.")
+    st.error(
+        "Model loading failed. Please check the models folder."
+    )
+
     st.exception(e)
     st.stop()
 
@@ -139,7 +164,7 @@ st.markdown("---")
 
 
 # ============================================================
-# 7. FEATURE PREPARATION AND PREDICTION
+# 7. FEATURE PREPARATION
 # ============================================================
 
 def prepare_features(data):
@@ -150,7 +175,6 @@ def prepare_features(data):
     ]
 
     if missing_features:
-
         raise ValueError(
             "Missing required features: "
             + ", ".join(missing_features)
@@ -159,7 +183,6 @@ def prepare_features(data):
     X = data[features].copy()
 
     for col in features:
-
         X[col] = pd.to_numeric(
             X[col],
             errors="coerce"
@@ -186,6 +209,43 @@ def prepare_features(data):
     return X
 
 
+# ============================================================
+# 8. RISK CLASSIFICATION
+# ============================================================
+
+def classify_risk(attack):
+
+    risk_mapping = {
+        "Normal Traffic": 0,
+        "Bots": 55,
+        "Port Scanning": 55,
+        "Brute Force": 75,
+        "Web Attacks": 75,
+        "DoS": 90,
+        "DDoS": 95
+    }
+
+    score = risk_mapping.get(attack, 75)
+
+    if score <= 20:
+        level = "Low"
+
+    elif score <= 60:
+        level = "Medium"
+
+    elif score <= 85:
+        level = "High"
+
+    else:
+        level = "Critical"
+
+    return score, level
+
+
+# ============================================================
+# 9. PREDICTION FUNCTION
+# ============================================================
+
 def predict_attacks(data):
 
     X = prepare_features(data)
@@ -193,14 +253,36 @@ def predict_attacks(data):
     predictions_encoded = model.predict(X)
 
     predictions = label_encoder.inverse_transform(
-        predictions_encoded.astype(int)
+        np.asarray(predictions_encoded).astype(int)
     )
 
-    return predictions
+    probabilities = model.predict_proba(X)
+
+    confidence = probabilities.max(axis=1) * 100
+
+    risk_results = [
+        classify_risk(attack)
+        for attack in predictions
+    ]
+
+    risk_scores = [
+        item[0] for item in risk_results
+    ]
+
+    risk_levels = [
+        item[1] for item in risk_results
+    ]
+
+    return (
+        predictions,
+        risk_scores,
+        risk_levels,
+        confidence
+    )
 
 
 # ============================================================
-# 8. MANUAL NETWORK TRAFFIC PREDICTION
+# 10. MANUAL NETWORK TRAFFIC PREDICTION
 # ============================================================
 
 st.markdown("## 🔍 Manual Network Traffic Prediction")
@@ -242,23 +324,77 @@ if manual_submit:
             columns=features
         )
 
-        manual_prediction = predict_attacks(manual_df)
+        predictions, scores, levels, confidence = (
+            predict_attacks(manual_df)
+        )
 
-        result = manual_prediction[0]
+        result = predictions[0]
+        risk_score = scores[0]
+        risk_level = levels[0]
+        prediction_confidence = confidence[0]
 
         st.markdown("### 🎯 Prediction Result")
 
         if result == "Normal Traffic":
-
             st.success(
                 f"✅ Predicted Result: {result}"
+            )
+        else:
+            st.error(
+                f"⚠️ Predicted Result: {result}"
+            )
+
+        st.markdown("### 🛡️ Risk Assessment")
+
+        r1, r2, r3 = st.columns(3)
+
+        r1.metric(
+            "Risk Score",
+            f"{risk_score}/100"
+        )
+
+        r2.metric(
+            "Risk Level",
+            risk_level
+        )
+
+        r3.metric(
+            "Prediction Confidence",
+            f"{prediction_confidence:.2f}%"
+        )
+
+        if risk_level == "Low":
+
+            st.success(
+                "Low Risk - Normal network traffic detected."
+            )
+
+        elif risk_level == "Medium":
+
+            st.info(
+                "Medium Risk - Suspicious network activity detected. "
+                "Further monitoring is recommended."
+            )
+
+        elif risk_level == "High":
+
+            st.warning(
+                "High Risk - Potentially harmful activity detected. "
+                "Investigation is recommended."
             )
 
         else:
 
             st.error(
-                f"⚠️ Predicted Result: {result}"
+                "Critical Risk - Severe attack category detected. "
+                "Immediate investigation is recommended."
             )
+
+        st.caption(
+            "Risk score is a project-defined category-based indicator, "
+            "not a calibrated probability of real-world damage. "
+            "Prediction confidence is shown separately."
+        )
 
     except Exception as e:
 
@@ -269,7 +405,7 @@ st.markdown("---")
 
 
 # ============================================================
-# 9. CSV FILE UPLOAD
+# 11. CSV FILE UPLOAD
 # ============================================================
 
 st.markdown("## 📂 Upload Network Traffic Dataset")
@@ -281,7 +417,8 @@ st.write(
 
 uploaded_file = st.file_uploader(
     "Choose a CSV file",
-    type=["csv"]
+    type=["csv"],
+    key="network_csv_upload"
 )
 
 
@@ -317,7 +454,7 @@ if uploaded_file is not None:
         )
 
         # ====================================================
-        # 10. BATCH PREDICTION
+        # 12. BATCH PREDICTION
         # ====================================================
 
         st.markdown("---")
@@ -330,13 +467,29 @@ if uploaded_file is not None:
 
             try:
 
-                predictions = predict_attacks(df)
+                with st.spinner(
+                    "Processing network traffic predictions..."
+                ):
 
-                result_df = df.copy()
+                    (
+                        predictions,
+                        scores,
+                        levels,
+                        confidence
+                    ) = predict_attacks(df)
 
-                result_df["Predicted Attack Type"] = predictions
+                    result_df = df.copy()
 
-                st.session_state["prediction_result"] = result_df
+                    result_df["Predicted Attack Type"] = predictions
+                    result_df["Risk Score"] = scores
+                    result_df["Risk Level"] = levels
+                    result_df["Prediction Confidence (%)"] = (
+                        confidence.round(2)
+                    )
+
+                    st.session_state["prediction_result"] = (
+                        result_df
+                    )
 
                 st.success(
                     "✅ Prediction Completed Successfully!"
@@ -346,8 +499,13 @@ if uploaded_file is not None:
 
                 st.error(f"Prediction Error: {e}")
 
+                st.session_state.pop(
+                    "prediction_result",
+                    None
+                )
+
         # ====================================================
-        # 11. DISPLAY PREDICTION RESULTS
+        # 13. DISPLAY PREDICTION RESULTS
         # ====================================================
 
         if "prediction_result" in st.session_state:
@@ -363,7 +521,52 @@ if uploaded_file is not None:
             )
 
             # =================================================
-            # 12. ATTACK DISTRIBUTION
+            # 14. RISK CLASSIFICATION SUMMARY
+            # =================================================
+
+            st.markdown("---")
+            st.markdown("## 🚨 Risk Classification Summary")
+
+            risk_counts = (
+                result_df["Risk Level"]
+                .value_counts()
+                .reindex(
+                    ["Low", "Medium", "High", "Critical"],
+                    fill_value=0
+                )
+            )
+
+            rc1, rc2, rc3, rc4 = st.columns(4)
+
+            rc1.metric("Low Risk", f"{risk_counts['Low']:,}")
+            rc2.metric("Medium Risk", f"{risk_counts['Medium']:,}")
+            rc3.metric("High Risk", f"{risk_counts['High']:,}")
+            rc4.metric("Critical Risk", f"{risk_counts['Critical']:,}")
+
+            st.markdown("### Risk Level Distribution")
+
+            st.bar_chart(risk_counts)
+
+            st.markdown("### Risk Score Summary")
+
+            risk_summary = (
+                result_df.groupby("Risk Level")
+                .agg(
+                    Records=("Risk Score", "count"),
+                    Average_Risk_Score=("Risk Score", "mean")
+                )
+                .reindex(
+                    ["Low", "Medium", "High", "Critical"]
+                )
+            )
+
+            st.dataframe(
+                risk_summary.round(2),
+                use_container_width=True
+            )
+
+            # =================================================
+            # 15. ATTACK DISTRIBUTION
             # =================================================
 
             st.markdown("---")
@@ -395,7 +598,7 @@ if uploaded_file is not None:
             )
 
             # =================================================
-            # 13. NORMAL VS ATTACK TRAFFIC SUMMARY
+            # 16. NORMAL VS ATTACK TRAFFIC
             # =================================================
 
             st.markdown("---")
@@ -459,7 +662,7 @@ if uploaded_file is not None:
             )
 
             # =================================================
-            # 14. FEATURE IMPORTANCE TABLE AND GRAPH
+            # 17. FEATURE IMPORTANCE
             # =================================================
 
             st.markdown("---")
@@ -514,7 +717,7 @@ if uploaded_file is not None:
             plt.close(fig)
 
             # =================================================
-            # 15. ACTUAL VS PREDICTED COMPARISON
+            # 18. ACTUAL VS PREDICTED COMPARISON
             # =================================================
 
             st.markdown("---")
@@ -582,7 +785,7 @@ if uploaded_file is not None:
                     )
 
                     # =========================================
-                    # 16. CONFUSION MATRIX
+                    # 19. CONFUSION MATRIX
                     # =========================================
 
                     st.markdown("---")
@@ -609,7 +812,7 @@ if uploaded_file is not None:
                     )
 
                     # =========================================
-                    # 17. CLASSIFICATION REPORT
+                    # 20. CLASSIFICATION REPORT
                     # =========================================
 
                     st.markdown("---")
@@ -649,7 +852,7 @@ if uploaded_file is not None:
                 )
 
             # =================================================
-            # 18. DOWNLOAD PREDICTION RESULTS
+            # 21. DOWNLOAD PREDICTION RESULTS
             # =================================================
 
             st.markdown("---")
@@ -677,7 +880,7 @@ if uploaded_file is not None:
 
 
 # ============================================================
-# 19. FOOTER
+# 22. FOOTER
 # ============================================================
 
 st.markdown("---")
