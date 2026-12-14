@@ -94,22 +94,20 @@ This project is developed for educational and research purposes.
 ## 📸 Project Screenshots
 
 ### 1. Project Overview
-![Project Overview](screenshots/01_project_overview.png)
+![Project Overview](screenshot/01_project_overview.png.png)
 
 ### 2. Attack Distribution
-![Attack Distribution](screenshots/02_attack_distribution.png)
+![Attack Distribution](screenshot/02_attack_distribution.png.png)
 
 ### 3. Normal vs Attack
-![Normal vs Attack](screenshots/03_normal_vs_attack.png)
+![Normal vs Attack](screenshot/03_normal_vs_attack.png.png)
 
 ### 4. Feature Importance
-![Feature Importance](screenshots/04_feature_importance.png)
+![Feature Importance](screenshot/04_feature_importance.png.png)
 
 ### 5. Confusion Matrix and Classification Report
-![Confusion Matrix](screenshots/05_confusion_matrix_report.png)
+![Confusion Matrix](screenshot/05_confusion_matrix_report.png.png)
 
-Predictions should be validated before use in real-world network security systems.
 
-### Author
-Network Intrusion Detection System Project
+
 notepad README.md
