@@ -29,6 +29,15 @@ and evaluated using group-based train-test validation.
 - Matplotlib
 - Seaborn
 - Plotly
+  ## 📂 Dataset Download
+
+The cleaned network intrusion detection dataset used in this project is available here.
+
+[⬇️ Download Cleaned Dataset (Google Drive)](https://drive.google.com/file/d/1J8_O8IOlfKXvogzxRUkSYjx5MWEtf-8U/view?usp=sharing)
+
+**File:** cleaned_network_intrusion_dataset.csv
+
+**Note:** Download the dataset and upload it to the Streamlit application to test the prediction system.
 
 ### Selected Features
 1. Average Packet Size
