@@ -107,7 +107,9 @@ This project is developed for educational and research purposes.
 
 ### 5. Confusion Matrix and Classification Report
 ![Confusion Matrix](screenshot/05_confusion_matrix_report.png.png)
+## 🚀 Live Streamlit Application
 
+**Live Demo:** https://network-intrusion-detection-project-cxuoe5vtvfftai5hpwfvef.streamlit.app/
 
 
 notepad README.md
