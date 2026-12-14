@@ -1,0 +1,193 @@
+# NETWORK INTRUSION DETECTION SYSTEM USING MACHINE LEARNING
+
+## 1. Project Overview
+
+The Network Intrusion Detection System is a machine learning-based project designed to identify and classify different types of network attacks.
+
+The system uses network traffic data and a Random Forest classification algorithm to distinguish normal network traffic from malicious activities.
+
+The project also includes a Streamlit web application that allows users to perform predictions and analyze network security threats.
+
+## 2. Project Objectives
+
+- To analyze network traffic data.
+- To identify malicious network activities.
+- To perform data cleaning and preprocessing.
+- To apply feature engineering and feature selection.
+- To develop a multiclass classification model.
+- To evaluate model performance.
+- To implement risk classification.
+- To develop and deploy an interactive Streamlit application.
+
+## 3. Dataset Description
+
+The project uses a network intrusion detection dataset containing 300,000 records and 53 columns.
+
+After data cleaning and removing 18 conflicting-label records, the final cleaned dataset contains:
+
+- Total Records: 299,982
+- Total Features: 53
+- Missing Values: 0
+- Target Column: Attack Type
+
+The dataset contains seven traffic categories:
+
+1. Normal Traffic
+2. DoS
+3. DDoS
+4. Port Scanning
+5. Brute Force
+6. Web Attacks
+7. Bots
+
+## 4. Data Cleaning and Exploratory Data Analysis
+
+Data preprocessing was performed to prepare the dataset for machine learning.
+
+The following activities were completed:
+
+- Dataset inspection.
+- Duplicate and missing-value checking.
+- Conflicting-label record removal.
+- Data cleaning and preprocessing.
+- Numerical feature analysis.
+- Categorical distribution analysis.
+- Correlation heatmap visualization.
+- Feature importance analysis.
+
+EDA visualizations include:
+
+- Attack Type Distribution.
+- Normal vs Attack Distribution.
+- Flow Duration Distribution.
+- Destination Port Distribution.
+- Flow Packets/s Distribution.
+- Flow Bytes/s Distribution.
+- Average Packet Size Distribution.
+- Correlation Heatmap.
+
+These visualizations help understand network traffic patterns and differences between attack categories.
+
+## 5. Feature Engineering and Feature Selection
+
+Feature engineering was performed to prepare relevant network traffic attributes for model training.
+
+The final model uses the following 10 selected features:
+
+1. Average Packet Size
+2. Packet Length Variance
+3. Subflow Fwd Bytes
+4. Init_Win_bytes_backward
+5. Fwd Header Length
+6. Init_Win_bytes_forward
+7. Fwd Packet Length Max
+8. Flow IAT Max
+9. Flow Bytes/s
+10. Destination Port
+
+Target variable: Attack Type.
+
+The feature-engineered dataset contains 299,982 records and 11 columns, including 10 selected features and the target variable.
+
+## 6. Machine Learning Model
+
+The Random Forest Classifier was selected for multiclass network attack classification.
+
+Group-based stratified splitting was used to separate training and testing data.
+
+- Training Records: 239,985
+- Testing Records: 59,997
+- Group Overlap: 0
+
+Feature selection was performed using only the training data to prevent data leakage.
+
+### Best Model Parameters
+
+- n_estimators: 200
+- min_samples_split: 2
+- min_samples_leaf: 1
+- max_features: sqrt
+- max_depth: 30
+
+Best Group Cross-Validation Macro F1 Score: 99.02%
+
+## 7. Model Evaluation
+
+The final Random Forest model was evaluated using independent test data.
+
+| Evaluation Metric | Score |
+|---|---:|
+| Accuracy | 99.86% |
+| Precision | 98.63% |
+| Recall | 99.66% |
+| Macro F1 Score | 99.13% |
+
+The classification report and confusion matrix were used to evaluate the model's performance across all seven attack categories.
+
+The results indicate strong classification performance on the independent test dataset.
+
+## 8. Risk Classification
+
+A risk classification feature was implemented in the Streamlit application.
+
+The system assigns project-defined risk scores based on predicted attack categories.
+
+Risk levels include:
+
+- Low Risk
+- Medium Risk
+- High Risk
+- Critical Risk
+
+The risk score is a category-based indicator defined for this project. It is not a calibrated probability of an actual security incident.
+
+Model prediction confidence is displayed separately.
+
+## 9. Streamlit Web Application
+
+An interactive web application was developed using Streamlit.
+
+The application includes:
+
+- Project Overview.
+- Network Attack Prediction.
+- CSV File Upload.
+- Batch Prediction.
+- Attack Distribution Visualization.
+- Normal vs Attack Analysis.
+- Feature Importance.
+- Confusion Matrix.
+- Classification Report.
+- Model Performance Metrics.
+- Risk Classification.
+- Prediction Results Download.
+
+The application was successfully deployed online.
+
+Live Application:
+https://network-intrusion-detection-project-cxuoe5vtvfftai5hpwfvef.streamlit.app/
+
+GitHub Repository:
+https://github.com/Tharani048/Network-Intrusion-Detection-Project
+
+## 10. Conclusion
+
+The Network Intrusion Detection System successfully demonstrates the application of machine learning techniques for identifying and classifying network attacks.
+
+The Random Forest model achieved 99.86% accuracy and a 99.13% Macro F1 Score on the independent test dataset.
+
+The project combines data preprocessing, exploratory data analysis, feature engineering, machine learning, risk classification, and Streamlit deployment into a complete workflow.
+
+## 11. Future Scope
+
+- Implement real-time network traffic monitoring.
+- Explore additional machine learning and deep learning models.
+- Integrate Explainable AI techniques such as SHAP or LIME.
+- Improve threat detection and alert mechanisms.
+- Integrate the system with existing network security tools.
+
+---
+
+**Project Domain:** Cybersecurity and Network Security
+
+**Technologies Used:** Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Plotly, Streamlit, Joblib.
