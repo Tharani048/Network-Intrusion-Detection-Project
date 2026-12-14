@@ -1,0 +1,25 @@
+# Python environment
+env/
+venv/
+__pycache__/
+*.pyc
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Dataset files - keep local
+Dataset/*.csv
+Notebook/dataset/*.csv
+
+# Ignore old model files
+Notebook/models/*.pkl
+
+# Keep only final leakage-safe model files
+!Notebook/models/random_forest_group_leakage_safe.pkl
+!Notebook/models/label_encoder_group_leakage_safe.pkl
+!Notebook/models/selected_features_group_leakage_safe.pkl
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
